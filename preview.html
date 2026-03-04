@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Can you be my girl tonight, Yoon?</title>
+
+<style>
+body {
+  margin: 0;
+  height: 100vh;
+  background: linear-gradient(135deg, #ff9a9e, #fad0c4);
+  font-family: Arial, sans-serif;
+  overflow: hidden;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+button {
+  padding: 12px 25px;
+  font-size: 18px;
+  border: none;
+  border-radius: 30px;
+  cursor: pointer;
+  position: absolute;
+}
+
+#yesBtn {
+  background-color: #ff4d6d;
+  color: white;
+}
+
+#noBtn {
+  background-color: #ccc;
+}
+
+#message {
+  position: absolute;
+  top: 10%;
+  width: 100%;
+  text-align: center;
+  font-size: 24px;
+  color: #ff4d6d;
+}
+</style>
+</head>
+
+<body>
+
+<p id="message">Yoon, can you be my girl tonight? 💕</p>
+<button id="yesBtn">Yes 💖</button>
+<button id="noBtn">No 😢</button>
+
+<script>
+const yesBtn = document.getElementById("yesBtn");
+const noBtn = document.getElementById("noBtn");
+const message = document.getElementById("message");
+
+let noCount = 0;
+let difficulty = 40;
+
+const texts = [
+  "Are you sure? 🥺",
+  "Think again please 💭",
+  "Don't break my heart 💔",
+  "you can't run away from me 😈"
+];
+
+const loveMessages = [
+  "You make my heart skip",
+  "Forever yours",
+  "Can't stop thinking of you",
+  "You are my everything",
+  "Love you to the moon",
+  "My heart beats for you",
+  "You complete me",
+  "Endless love for you"
+];
+
+const herName = "Yoon";
+
+// Center buttons initially
+function centerButtons() {
+  yesBtn.style.left = window.innerWidth/2 - 120 + "px";
+  yesBtn.style.top = window.innerHeight/2 + 40 + "px";
+
+  noBtn.style.left = window.innerWidth/2 + 40 + "px";
+  noBtn.style.top = window.innerHeight/2 + 40 + "px";
+}
+centerButtons();
+
+// NO button click
+noBtn.addEventListener("click", () => {
+  if (noCount < texts.length) {
+    noBtn.textContent = texts[noCount];
+    noCount++;
+    difficulty += 30;
+  }
+});
+
+// NO button run-away
+document.addEventListener("mousemove", (e) => {
+  if (noCount === 0) return;
+
+  const rect = noBtn.getBoundingClientRect();
+  const dx = e.clientX - (rect.left + rect.width/2);
+  const dy = e.clientY - (rect.top + rect.height/2);
+  const distance = Math.sqrt(dx*dx + dy*dy);
+
+  if (distance < 100) {
+    let newX = rect.left + (Math.random()-0.5) * difficulty;
+    let newY = rect.top + (Math.random()-0.5) * difficulty;
+
+    newX = Math.max(0, Math.min(window.innerWidth - rect.width, newX));
+    newY = Math.max(0, Math.min(window.innerHeight - rect.height, newY));
+
+    noBtn.style.left = newX + "px";
+    noBtn.style.top = newY + "px";
+  }
+});
+
+// YES button click → full interactive hearts
+yesBtn.addEventListener("click", () => {
+  yesBtn.remove();
+  noBtn.remove();
+  message.remove();
+
+  for (let i = 0; i < 100; i++) createHeart();
+  setInterval(createHeart, 100);
+});
+
+// Create one interactive heart
+function createHeart() {
+  const heart = document.createElement("div");
+  heart.textContent = "💖";
+  heart.style.position = "fixed";
+  heart.style.left = Math.random() * window.innerWidth + "px";
+  heart.style.top = "-50px";
+  const size = 20 + Math.random() * 30;
+  heart.style.fontSize = size + "px";
+  heart.style.pointerEvents = "auto";
+  heart.style.transform = `rotate(${Math.random()*360}deg)`;
+  document.body.appendChild(heart);
+
+  // Click → show green love message with her name
+  heart.addEventListener("click", (e) => {
+    showLoveMessage(e.clientX, e.clientY);
+  });
+
+  const speedY = 2 + Math.random() * 3;
+  const speedX = (Math.random() - 0.5) * 1.5;
+  const rotateSpeed = (Math.random()-0.5) * 5;
+
+  function animateHeart() {
+    const top = parseFloat(heart.style.top);
+    const left = parseFloat(heart.style.left);
+    let rotate = parseFloat(heart.style.transform.replace("rotate(","").replace("deg)","")) || 0;
+
+    if (top < window.innerHeight + 50) {
+      heart.style.top = top + speedY + "px";
+      heart.style.left = left + speedX + "px";
+      rotate += rotateSpeed;
+      heart.style.transform = `rotate(${rotate}deg)`;
+      requestAnimationFrame(animateHeart);
+    } else {
+      heart.remove();
+    }
+  }
+  animateHeart();
+}
+
+// Show a green love message with her name
+function showLoveMessage(x, y) {
+  const msg = document.createElement("div");
+  const text = loveMessages[Math.floor(Math.random()*loveMessages.length)] + ", " + herName + " 💚";
+  msg.textContent = text;
+  msg.style.position = "fixed";
+  msg.style.left = x + "px";
+  msg.style.top = y + "px";
+  msg.style.fontSize = 20 + Math.random()*10 + "px";
+  msg.style.color = "#00cc44"; // green
+  msg.style.fontWeight = "bold";
+  msg.style.pointerEvents = "none";
+  msg.style.opacity = 1;
+  document.body.appendChild(msg);
+
+  let offset = 0;
+  function floatUp() {
+    if (offset < 60) {
+      offset += 1;
+      msg.style.top = (y - offset) + "px";
+      msg.style.opacity = 1 - offset/60;
+      requestAnimationFrame(floatUp);
+    } else {
+      msg.remove();
+    }
+  }
+  floatUp();
+}
+</script>
+
+</body>
+</html>
